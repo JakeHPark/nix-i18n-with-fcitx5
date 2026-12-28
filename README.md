@@ -103,7 +103,7 @@ systemd.user.units."app-org.fcitx.Fcitx5@autostart.service".enable = false;
 
 A small Nix flake/module for declarative Fcitx5 defaults:
 
-- Fcitx5 with configurable addons, always including `fcitx5-gtk`.
+- Fcitx5 with automatic addons for known input methods and `fcitx5-gtk` always included.
 - Ordered Fcitx5 entries in Group 0, with XKB layouts automatically mapped to keyboard input methods.
 - `Meta+Space` / `Shift+Meta+Space` language cycling.
 - Automatic `waylandFrontend` for common Wayland desktops/window managers.
@@ -161,7 +161,7 @@ The defaults provide plain English and English International:
 }
 ```
 
-To add Korean:
+To add Korean, put `hangul` in `keyboardLayouts`. The module adds `fcitx5-hangul` automatically.
 
 ```nix
 {
@@ -176,8 +176,6 @@ To add Korean:
       "us-intl"
       "hangul"
     ];
-
-    addons = with pkgs; [ fcitx5-hangul ];
   };
 }
 ```
@@ -186,6 +184,24 @@ Entries matching layouts or layout-variants from `xkeyboard-config` are converte
 Fcitx keyboard input methods. For example, `us`, `us-intl`, and `fr-oss` become
 `keyboard-us`, `keyboard-us-intl`, and `keyboard-fr-oss`. Other entries are used
 as Fcitx input method names, so `hangul` stays `hangul`.
+
+The module adds these packages when the corresponding input method is in
+`keyboardLayouts` and the package is available in your Nixpkgs:
+
+| Input method | Addon package |
+| --- | --- |
+| `anthy` | `fcitx5-anthy` |
+| `bamboo` | `fcitx5-bamboo` |
+| `chewing` | `fcitx5-chewing` |
+| `hangul` | `fcitx5-hangul` |
+| `mozc` | `fcitx5-mozc` |
+| `pinyin`, `shuangpin` | `qt6Packages.fcitx5-chinese-addons` |
+| `rime` | `fcitx5-rime` |
+| `skk` | `fcitx5-skk` |
+
+For other input methods, add their packages to `i18nWithFcitx5.addons`. An
+explicit package with the same name as an inferred addon takes precedence.
+For example, selecting `mozc` and adding `pkgs.fcitx5-mozc-ut` uses Mozc UT.
 
 There are two different defaults involved:
 

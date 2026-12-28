@@ -13,6 +13,7 @@ let
     elem
     findFirst
     foldl'
+    getName
     hasAttrByPath
     hasPrefix
     imap0
@@ -22,6 +23,7 @@ let
     mkIf
     mkMerge
     mkOption
+    optional
     optionalAttrs
     recursiveUpdate
     splitString
@@ -112,6 +114,30 @@ let
   isXkbEntry = entry: elem "keyboard-${entry}" xkbInputMethodNames;
   mkInputMethodName = entry: if isXkbEntry entry then "keyboard-${entry}" else entry;
   inputMethods = map mkInputMethodName cfg.keyboardLayouts;
+
+  # Input method IDs are the filenames installed under share/fcitx5/inputmethod.
+  chineseAddons = [ "qt6Packages" "fcitx5-chinese-addons" ];
+  addonPackagesByInputMethod = {
+    anthy = [ "fcitx5-anthy" ];
+    bamboo = [ "fcitx5-bamboo" ];
+    chewing = [ "fcitx5-chewing" ];
+    hangul = [ "fcitx5-hangul" ];
+    mozc = [ "fcitx5-mozc" ];
+    pinyin = chineseAddons;
+    rime = [ "fcitx5-rime" ];
+    shuangpin = chineseAddons;
+    skk = [ "fcitx5-skk" ];
+  };
+
+  explicitAddonNames = map getName cfg.addons;
+  inferredAddons = concatMap (
+    inputMethod:
+    let
+      packagePath = addonPackagesByInputMethod.${inputMethod} or [ ];
+      addon = attrByPath packagePath null pkgs;
+    in
+    optional (packagePath != [ ] && addon != null && !elem (getName addon) explicitAddonNames) addon
+  ) inputMethods;
   defaultEntry = builtins.head cfg.keyboardLayouts;
   defaultLayout = findFirst isXkbEntry cfg.defaultKeyboardLayout cfg.keyboardLayouts;
 
@@ -183,7 +209,7 @@ let
             fcitx5 = {
               waylandFrontend = mkDefault waylandFrontend;
               ignoreUserConfig = mkDefault cfg.ignoreUserConfig;
-              addons = unique (cfg.addons ++ [ pkgs.fcitx5-gtk ]);
+              addons = unique (cfg.addons ++ inferredAddons ++ [ pkgs.fcitx5-gtk ]);
               settings = fcitxSettings;
             };
           };
@@ -240,8 +266,12 @@ in
     addons = mkOption {
       type = types.listOf types.package;
       default = [ ];
-      example = literalExpression "with pkgs; [ fcitx5-hangul ]";
-      description = "Extra Fcitx5 addons to enable. fcitx5-gtk is always included.";
+      example = literalExpression "with pkgs; [ fcitx5-mozc-ut ]";
+      description = ''
+        Extra Fcitx5 addons to enable alongside fcitx5-gtk and the addons
+        inferred from keyboardLayouts. An explicit addon with the same package
+        name takes precedence over the inferred package.
+      '';
     };
 
     keyboardLayouts = mkOption {
@@ -259,8 +289,9 @@ in
         Ordered Fcitx5 entries to place in Group 0. Entries matching a layout or
         layout-variant from xkeyboard-config become keyboard input methods, so
         "us" and "us-intl" become "keyboard-us" and "keyboard-us-intl". Other
-        entries are treated as Fcitx input method names. The first entry is used
-        as the group's default input method.
+        entries are treated as Fcitx input method names. Known input methods
+        such as "hangul" automatically get their addon when it is available in
+        Nixpkgs. The first entry is used as the group's default input method.
       '';
     };
 
