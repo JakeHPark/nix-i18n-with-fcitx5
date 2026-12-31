@@ -170,9 +170,9 @@ i18nWithFcitx5 = {
 };
 ```
 
-Activation patches only the selected picker's file under `xdg.configHome`.
-Other settings in that file are preserved. Set a key to `null` to remove
-it.
+Set a key to `null` to remove it.
+
+[im-emoji-picker settings](https://github.com/GaZaTu/im-emoji-picker#settings-) · [Emojilla settings](https://gitlab.com/artemp841/emojilla/-/blob/main/docs/CONFIGURATION.adoc#user-content-configuration-config-toml)
 
 ## Compatibility
 
