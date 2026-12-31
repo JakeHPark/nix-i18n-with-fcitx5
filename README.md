@@ -33,8 +33,8 @@ Add the flake input and include its NixOS module in your host configuration.
 ```
 
 The default layouts are US English and US International. Use `Super+Space`
-to cycle forward, `Shift+Super+Space` to cycle backward, and `Super+.` to open
-the Emoji and Quick Phrase selector in a text field.
+to cycle forward and `Shift+Super+Space` to cycle backward. The module also
+installs [Emojilla](https://gitlab.com/artemp841/emojilla) for picking emoji.
 
 ### Plasma Wayland with Home Manager
 
@@ -52,8 +52,12 @@ the flake’s `modules` list. Replace `my-user` with your username.
 
 When Home Manager can see that Plasma 5 or 6 is enabled in NixOS, it uses
 [Nix Home Utils](https://github.com/JakeHPark/nix-home-utils) to set the Wayland
-input method in `~/.config/kwinrc`. The Home Manager option
-`i18nWithFcitx5.waylandLauncher` overrides the desktop file it uses.
+input method in `~/.config/kwinrc`. When Emojilla is enabled, it also assigns
+`Meta+.` to Emojilla in place of Plasma’s built-in emoji picker. Log out and
+back in after the first rebuild to load the addon and shortcut. With
+Emojilla enabled, the module uses the standard Fcitx5 launcher recommended
+by Emojilla. The Home Manager option `i18nWithFcitx5.waylandLauncher` overrides
+the desktop file it uses.
 
 ## Choose layouts and input methods
 
@@ -98,8 +102,6 @@ example, select `mozc` and add `pkgs.fcitx5-mozc-ut` to use Mozc UT.
 
 ## Customize the defaults
 
-- Set `i18nWithFcitx5.emojiSelector = false` to disable the Emoji and Quick Phrase
-  addons. They are enabled by default.
 - Set `i18nWithFcitx5.wayland` to `true` or `false` to override automatic
   Wayland detection. The default is `null`.
 - Set `i18nWithFcitx5.ignoreUserConfig = false` to let Fcitx read your user
@@ -113,13 +115,26 @@ Use `i18nWithFcitx5.settings` to override individual Fcitx5 settings.
 {
   i18nWithFcitx5.settings = {
     globalOptions.Behavior.DefaultPageSize = 9;
-    addons.quickphrase.sections.TriggerKey."0" = "Super+semicolon";
   };
 }
 ```
 
-If Plasma opens its own emoji picker on `Meta+.`, clear or reassign that
-shortcut in Plasma’s System Settings, or use a different Quick Phrase trigger.
+## Emoji picker
+
+`i18nWithFcitx5.emojiSelector` defaults to `true`. The NixOS module installs
+Emojilla, starts its daemon with the graphical session, and loads the Fcitx5
+addon so a selection can be inserted into the focused text field. Set the
+option to `false` to opt out.
+
+On X11, Emojilla handles `Super+.` itself. On Plasma Wayland, the companion
+Home Manager module sets the shortcut as described above. On other Wayland
+compositors, bind `Super+.` to `emojilla toggle` in your compositor configuration.
+
+The picker and Fcitx5 addon are built from the same Emojilla revision in
+`flake.lock`. The [update workflow](.github/workflows/update-emojilla.yml)
+checks for a new revision daily and pushes the updated pin after both builds pass.
+
+## Compatibility
 
 The module sets `GLFW_IM_MODULE=ibus` for GLFW applications such as Kitty and
 disables the duplicate Fcitx XDG autostart service when available.

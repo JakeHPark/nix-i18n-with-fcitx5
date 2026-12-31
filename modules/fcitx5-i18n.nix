@@ -1,4 +1,9 @@
 {
+  emojiPicker,
+  emojiAddon,
+}:
+
+{
   config,
   lib,
   pkgs,
@@ -25,6 +30,7 @@ let
     mkOption
     optional
     optionalAttrs
+    optionals
     recursiveUpdate
     splitString
     types
@@ -183,21 +189,9 @@ let
         OverrideXkbOption = false;
         PreloadInputMethod = true;
       };
-
-      "Behavior/${if cfg.emojiSelector then "EnabledAddons" else "DisabledAddons"}" = {
-        "0" = "emoji";
-        "1" = "quickphrase";
-      };
     };
 
     inputMethod = defaultInputMethodSettings;
-
-    addons = optionalAttrs cfg.emojiSelector {
-      quickphrase = {
-        globalSection = { };
-        sections.TriggerKey."0" = "Super+period";
-      };
-    };
   };
 
   fcitxSettings = recursiveUpdate defaultSettings cfg.settings;
@@ -221,7 +215,9 @@ let
             fcitx5 = {
               waylandFrontend = mkDefault waylandFrontend;
               ignoreUserConfig = mkDefault cfg.ignoreUserConfig;
-              addons = unique (cfg.addons ++ inferredAddons ++ [ pkgs.fcitx5-gtk ]);
+              addons = unique (
+                cfg.addons ++ inferredAddons ++ [ pkgs.fcitx5-gtk ] ++ optionals cfg.emojiSelector [ (emojiAddon pkgs) ]
+              );
               settings = fcitxSettings;
             };
           };
@@ -235,7 +231,10 @@ let
         "variables"
       ])
       {
-        environment.variables.GLFW_IM_MODULE = mkDefault "ibus";
+        environment = {
+          variables.GLFW_IM_MODULE = mkDefault "ibus";
+          systemPackages = mkIf cfg.emojiSelector [ (emojiPicker pkgs) ];
+        };
       };
 
   systemdConfig =
@@ -246,7 +245,21 @@ let
         "units"
       ])
       {
-        systemd.user.units."app-org.fcitx.Fcitx5@autostart.service".enable = mkDefault false;
+        systemd.user = {
+          units."app-org.fcitx.Fcitx5@autostart.service".enable = mkDefault false;
+
+          services.emojilla = mkIf cfg.emojiSelector {
+            description = "Emojilla emoji picker";
+            wantedBy = [ "graphical-session.target" ];
+            partOf = [ "graphical-session.target" ];
+            path = [ pkgs.libnotify pkgs.wtype ];
+            serviceConfig = {
+              ExecStart = "${emojiPicker pkgs}/bin/emojilla --daemon";
+              Restart = "on-failure";
+              RestartSec = 1;
+            };
+          };
+        };
       };
 
 in
@@ -264,8 +277,8 @@ in
       type = types.bool;
       default = true;
       description = ''
-        Whether to enable Fcitx5's Emoji and Quick Phrase addons. The default
-        Quick Phrase shortcut is Super+period (Meta+period on Plasma).
+        Whether to run Emojilla with its Fcitx5 addon for inserting emoji.
+        The companion Home Manager module assigns Meta+period on Plasma Wayland.
       '';
     };
 

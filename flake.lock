@@ -1,0 +1,65 @@
+{
+  "nodes": {
+    "emojilla": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798377326,
+        "narHash": "sha256-0l1Fg7q4PV3f5KXysDhbTOKeq11x5Qkw9GlQddVswZ4=",
+        "owner": "artemp841",
+        "repo": "emojilla",
+        "rev": "99099f3c19ed405f11842f016380e453e1e33883",
+        "type": "gitlab"
+      },
+      "original": {
+        "owner": "artemp841",
+        "repo": "emojilla",
+        "type": "gitlab"
+      }
+    },
+    "nix-home-utils": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798235609,
+        "narHash": "sha256-Fx0NaQvhI4uADmGg8L4w2x4SZlaCqhGmSzYn9Ttq2HM=",
+        "owner": "JakeHPark",
+        "repo": "nix-home-utils",
+        "rev": "9370602acbf664576e3652a0e7f08c24ed02369d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "JakeHPark",
+        "repo": "nix-home-utils",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "emojilla": "emojilla",
+        "nix-home-utils": "nix-home-utils",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
