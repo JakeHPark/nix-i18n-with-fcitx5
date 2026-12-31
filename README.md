@@ -140,8 +140,8 @@ Set it to `true` to use the default picker or `false` to opt out.
 | Value | How it works |
 | --- | --- |
 | [`"im-emoji-picker"`](https://github.com/GaZaTu/im-emoji-picker) | Loads the picker as an Fcitx5 addon. On Plasma, the Home Manager module keeps focus on the original app and uses the Popup layer on Plasma 6. This means when renaming files or doing anything else that requires persistent focus, the emoji picker won't interrupt. To change between views (Most Recently Used/List/Kaomoji), use `Tab`/`Shift+Tab`. |
-| [`"emojilla"`](https://gitlab.com/artemp841/emojilla) | Runs the picker with its Fcitx5 addon for inserting emoji. This takes the focus away from the original app, so sometimes doesn't work in certain fields. However, it has a more fleshed out emoji list viewer complete with categories. |
-| `"quick-phrase"` | Enables the built-in Fcitx5 Emoji and Quick Phrase addons. Use the shortcut in a text field to search for emoji or phrases. |
+| [`"emojilla"`](https://gitlab.com/artemp841/emojilla) | Runs the picker with its Fcitx5 addon for inserting emoji. This takes the focus away from the original app, so sometimes doesn't work in certain fields. It also doesn't let you input multiple emojis at once. However, it does have a more fleshed-out emoji list viewer complete with categories. |
+| `"quick-phrase"` | Enables the built-in Fcitx5 Emoji and Quick Phrase addons. Use the shortcut in a text field to search for emojis or phrases. |
 
 ```nix
 i18nWithFcitx5.emojiSelector = "emojilla";
