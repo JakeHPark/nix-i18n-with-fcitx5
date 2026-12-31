@@ -38,8 +38,22 @@ pick emojis.
 
 ### Plasma Wayland with Home Manager
 
-If your NixOS configuration already imports Home Manager, add this block to
-the flake’s `modules` list. Replace `my-user` with your username.
+If your NixOS flake already has a `home-manager` input, add
+[Plasma Manager](https://github.com/nix-community/plasma-manager) and have
+this flake follow the same input.
+
+```nix
+inputs.plasma-manager = {
+  url = "github:nix-community/plasma-manager";
+  inputs.nixpkgs.follows = "nixpkgs";
+  inputs.home-manager.follows = "home-manager";
+};
+inputs.nix-i18n-with-fcitx5.inputs.plasma-manager.follows = "plasma-manager";
+```
+
+Add this block to the flake’s `modules` list. Replace `my-user` with your
+username. The integration imports Plasma Manager for you, and you can keep
+using your existing `programs.plasma` settings.
 
 ```nix
 {
@@ -50,14 +64,15 @@ the flake’s `modules` list. Replace `my-user` with your username.
 }
 ```
 
-When Home Manager can see that Plasma 5 or 6 is enabled in NixOS, it uses
-[Nix Home Utils](https://github.com/JakeHPark/nix-home-utils) to set the Wayland
-input method in `~/.config/kwinrc`. When Emojilla is enabled, it also assigns
-`Meta+.` to Emojilla in place of Plasma’s built-in emoji picker. Log out and
-back in after the first rebuild to load the addon and shortcut. With
-Emojilla enabled, the module uses the standard Fcitx5 launcher recommended
-by Emojilla. The Home Manager option `i18nWithFcitx5.waylandLauncher` overrides
-the desktop file it uses.
+When Plasma is enabled in NixOS, the Home Manager module sets KWin’s
+Wayland input method through Plasma Manager. It also configures the
+selected picker’s shortcut and window rules where applicable. Log out
+and back in after rebuilding to load the new addon and settings.
+Use the Home Manager option `i18nWithFcitx5.waylandLauncher` to override
+the input method’s desktop file.
+
+If you were following `nix-home-utils` for this flake, remove that
+`follows` declaration.
 
 ## Choose layouts and input methods
 
@@ -121,18 +136,28 @@ Use `i18nWithFcitx5.settings` to override individual Fcitx5 settings.
 
 ## Emoji picker
 
-`i18nWithFcitx5.emojiSelector` defaults to `true`. The NixOS module installs
-Emojilla, starts its daemon with the graphical session, and loads the Fcitx5
-addon so a selection can be inserted into the focused text field. Set the
-option to `false` to opt out.
+`i18nWithFcitx5.emojiSelector` selects one backend. The default is `"emojilla"`.
+Existing configurations can still use `true` for Emojilla or `false` to
+opt out.
 
-On X11, Emojilla handles `Super+.` itself. On Plasma Wayland, the companion
-Home Manager module sets the shortcut as described above. On other Wayland
-compositors, bind `Super+.` to `emojilla toggle` in your compositor configuration.
+| Value | How it works |
+| --- | --- |
+| `"emojilla"` | Runs the picker with its Fcitx5 addon for inserting emoji. Emojilla handles `Super+.` on X11, and the Home Manager module binds `Meta+.` on Plasma Wayland. On other Wayland compositors, bind `Super+.` to `emojilla toggle` in your compositor configuration. |
+| `"im-emoji-picker"` | Loads the picker as an Fcitx5 addon. Press `Super+.` in a text field. On Plasma Wayland, the Home Manager module keeps focus on the original app and uses the Popup layer on Plasma 6. |
+| `"quick-phrase"` | Enables the built-in Fcitx5 Emoji and Quick Phrase addons. Press `Super+.` in a text field to search for emoji or phrases. |
 
-The picker and Fcitx5 addon are built from the same Emojilla revision in
-`flake.lock`. The [update workflow](.github/workflows/update-emojilla.yml)
-checks for a new revision daily and pushes the updated pin after both builds pass.
+```nix
+i18nWithFcitx5.emojiSelector = "im-emoji-picker";
+```
+
+On Plasma Wayland, the Home Manager module clears the built-in Plasma
+emoji shortcut so the selected picker gets `Meta+.`. The `im-emoji-picker`
+[window rules](https://github.com/GaZaTu/im-emoji-picker/issues/13#issuecomment-3432131198)
+are added to `programs.plasma.window-rules` alongside your own rules.
+
+Both external pickers are pinned in `flake.lock`. The
+[update workflow](.github/workflows/update-emojilla.yml) checks for a new
+Emojilla revision daily and advances the pin after the flake checks pass.
 
 ## Compatibility
 

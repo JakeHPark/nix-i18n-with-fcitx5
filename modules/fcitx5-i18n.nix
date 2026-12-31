@@ -1,6 +1,7 @@
 {
   emojiPicker,
   emojiAddon,
+  imEmojiPicker,
 }:
 
 {
@@ -38,6 +39,14 @@ let
     ;
 
   cfg = config.i18nWithFcitx5;
+  useEmojilla = cfg.emojiSelector == "emojilla" || cfg.emojiSelector == true;
+  useImEmojiPicker = cfg.emojiSelector == "im-emoji-picker";
+  useQuickPhrase = cfg.emojiSelector == "quick-phrase";
+
+  triggerConfig = {
+    globalSection = { };
+    sections.TriggerKey."0" = "Super+period";
+  };
 
   hasOption = path: hasAttrByPath path options;
   enabledAt = path: attrByPath path false config == true;
@@ -189,9 +198,17 @@ let
         OverrideXkbOption = false;
         PreloadInputMethod = true;
       };
+    } // optionalAttrs useQuickPhrase {
+      "Behavior/EnabledAddons" = {
+        "0" = "emoji";
+        "1" = "quickphrase";
+      };
     };
 
     inputMethod = defaultInputMethodSettings;
+    addons =
+      optionalAttrs useQuickPhrase { quickphrase = triggerConfig; }
+      // optionalAttrs useImEmojiPicker { im-emoji-picker = triggerConfig; };
   };
 
   fcitxSettings = recursiveUpdate defaultSettings cfg.settings;
@@ -216,7 +233,11 @@ let
               waylandFrontend = mkDefault waylandFrontend;
               ignoreUserConfig = mkDefault cfg.ignoreUserConfig;
               addons = unique (
-                cfg.addons ++ inferredAddons ++ [ pkgs.fcitx5-gtk ] ++ optionals cfg.emojiSelector [ (emojiAddon pkgs) ]
+                cfg.addons
+                ++ inferredAddons
+                ++ [ pkgs.fcitx5-gtk ]
+                ++ optionals useEmojilla [ (emojiAddon pkgs) ]
+                ++ optionals useImEmojiPicker [ (imEmojiPicker pkgs) ]
               );
               settings = fcitxSettings;
             };
@@ -233,7 +254,7 @@ let
       {
         environment = {
           variables.GLFW_IM_MODULE = mkDefault "ibus";
-          systemPackages = mkIf cfg.emojiSelector [ (emojiPicker pkgs) ];
+          systemPackages = mkIf useEmojilla [ (emojiPicker pkgs) ];
         };
       };
 
@@ -248,7 +269,7 @@ let
         systemd.user = {
           units."app-org.fcitx.Fcitx5@autostart.service".enable = mkDefault false;
 
-          services.emojilla = mkIf cfg.emojiSelector {
+          services.emojilla = mkIf useEmojilla {
             description = "Emojilla emoji picker";
             wantedBy = [ "graphical-session.target" ];
             partOf = [ "graphical-session.target" ];
@@ -274,11 +295,15 @@ in
     };
 
     emojiSelector = mkOption {
-      type = types.bool;
-      default = true;
+      type = types.either types.bool (types.enum [
+        "emojilla"
+        "im-emoji-picker"
+        "quick-phrase"
+      ]);
+      default = "emojilla";
       description = ''
-        Whether to run Emojilla with its Fcitx5 addon for inserting emoji.
-        The companion Home Manager module assigns Meta+period on Plasma Wayland.
+        Emoji picker to configure. true selects Emojilla and false opts out.
+        The default shortcut is Super+period.
       '';
     };
 

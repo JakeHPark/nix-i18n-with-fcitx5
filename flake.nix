@@ -2,8 +2,13 @@
   description = "Convenient declarative Fcitx5 i18n defaults for NixOS and Plasma";
 
   inputs = {
-    nix-home-utils = {
-      url = "github:JakeHPark/nix-home-utils";
+    plasma-manager = {
+      url = "github:nix-community/plasma-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    im-emoji-picker = {
+      url = "github:GaZaTu/im-emoji-picker";
       flake = false;
     };
 
@@ -18,29 +23,30 @@
   outputs =
     {
       emojilla,
-      nix-home-utils,
+      im-emoji-picker,
+      plasma-manager,
       nixpkgs,
       ...
     }:
     let
-      nixHomeUtils = {
-        lib = import "${nix-home-utils}/lib" {
-          inherit (nixpkgs) lib;
-        };
-      };
-
       emojiPicker = pkgs: emojilla.packages.${pkgs.stdenv.hostPlatform.system}.default;
       emojiAddon = pkgs: pkgs.callPackage ./pkgs/emojilla-fcitx5.nix {
         src = emojilla.outPath;
         inherit (emojiPicker pkgs) version;
       };
 
+      imEmojiPicker = pkgs: pkgs.callPackage ./pkgs/im-emoji-picker.nix {
+        src = im-emoji-picker.outPath;
+        inherit (pkgs.qt5) qtbase qtwayland;
+      };
+
       nixosModule = import ./modules/fcitx5-i18n.nix {
-        inherit emojiPicker emojiAddon;
+        inherit emojiPicker emojiAddon imEmojiPicker;
       };
       homeManagerModule = import ./modules/home.nix {
         inherit emojiPicker;
-        nix-home-utils = nixHomeUtils;
+        plasmaModule =
+          plasma-manager.homeModules.plasma-manager or plasma-manager.homeManagerModules.plasma-manager;
       };
     in
     {
@@ -52,6 +58,7 @@
         {
           emojilla = emojiPicker pkgs;
           emojilla-fcitx5 = emojiAddon pkgs;
+          im-emoji-picker = imEmojiPicker pkgs;
         }
       );
 
