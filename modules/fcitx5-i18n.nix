@@ -314,9 +314,7 @@ in
       default = "Super+.";
       example = "Alt+Shift+semicolon";
       description = ''
-        Shortcut to open the selected emoji picker. Used for Fcitx5 selectors,
-        Emojilla on X11, and the companion Plasma Wayland binding. With
-        Emojilla on other Wayland desktops, set the compositor shortcut separately.
+        Shortcut to open the selected emoji picker.
       '';
     };
 
