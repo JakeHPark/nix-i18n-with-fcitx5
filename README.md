@@ -106,6 +106,7 @@ A small Nix flake/module for declarative Fcitx5 defaults:
 - Fcitx5 with automatic addons for known input methods and `fcitx5-gtk` always included.
 - Ordered Fcitx5 entries in Group 0, with XKB layouts automatically mapped to keyboard input methods.
 - `Meta+Space` / `Shift+Meta+Space` language cycling.
+- Emoji and Quick Phrase selector on `Super+period` (`Meta+.` on Plasma).
 - Automatic `waylandFrontend` for common Wayland desktops/window managers.
 - `GLFW_IM_MODULE=ibus`.
 - Home Manager activation patch for Plasma's KWin Wayland input method config.
@@ -245,6 +246,20 @@ To override one setting without losing the convenient defaults:
   i18nWithFcitx5.settings.globalOptions.Behavior.DefaultPageSize = 9;
 }
 ```
+
+### Emoji selector
+
+`i18nWithFcitx5.emojiSelector` defaults to `true`. Press `Super+period` in a
+text field to open Fcitx5 Quick Phrase and search for emoji. Set the option to
+`false` to disable the Emoji and Quick Phrase addons. To use another shortcut,
+override the first trigger key.
+
+```nix
+i18nWithFcitx5.settings.addons.quickphrase.sections.TriggerKey."0" = "Super+semicolon";
+```
+
+If Plasma's built-in emoji picker opens on `Meta+.`, change or clear its
+shortcut in Plasma's System Settings, or choose a different Fcitx5 shortcut.
 
 Set `i18nWithFcitx5.wayland = true` or `false` to override automatic Wayland detection.
 

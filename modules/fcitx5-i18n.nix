@@ -183,9 +183,21 @@ let
         OverrideXkbOption = false;
         PreloadInputMethod = true;
       };
+
+      "Behavior/${if cfg.emojiSelector then "EnabledAddons" else "DisabledAddons"}" = {
+        "0" = "emoji";
+        "1" = "quickphrase";
+      };
     };
 
     inputMethod = defaultInputMethodSettings;
+
+    addons = optionalAttrs cfg.emojiSelector {
+      quickphrase = {
+        globalSection = { };
+        sections.TriggerKey."0" = "Super+period";
+      };
+    };
   };
 
   fcitxSettings = recursiveUpdate defaultSettings cfg.settings;
@@ -246,6 +258,15 @@ in
       type = types.bool;
       default = false;
       description = "Whether to default LC_TIME to C.UTF-8 for 24-hour time.";
+    };
+
+    emojiSelector = mkOption {
+      type = types.bool;
+      default = true;
+      description = ''
+        Whether to enable Fcitx5's Emoji and Quick Phrase addons. The default
+        Quick Phrase shortcut is Super+period (Meta+period on Plasma).
+      '';
     };
 
     wayland = mkOption {
