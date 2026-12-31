@@ -2,8 +2,8 @@
 
 Declarative Fcitx5 setup for NixOS, with optional Home Manager integration
 for Plasma Wayland. I use it to switch between English, French, and Korean
-with `Super+Space` (called `Meta+Space` on Plasma). It also enables the
-emoji selector by default, and exposes an option for 24-hour time. This
+with `Super+Space` (called `Meta+Space` on Plasma). It also enables [Emojilla](https://gitlab.com/artemp841/emojilla)
+by default for emoji selection, and exposes an option for 24-hour time. This
 flake saves you the hassle of removing duplicate startup entries, setting
 the default input method, and all sorts of other arcane fixes.
 
@@ -33,8 +33,8 @@ Add the flake input and include its NixOS module in your host configuration.
 ```
 
 The default layouts are US English and US International. Use `Super+Space`
-to cycle forward and `Shift+Super+Space` to cycle backward. The module also
-installs [Emojilla](https://gitlab.com/artemp841/emojilla) for picking emoji.
+to cycle forward and `Shift+Super+Space` to cycle backward. Use `Super+.` to
+pick emojis.
 
 ### Plasma Wayland with Home Manager
 
