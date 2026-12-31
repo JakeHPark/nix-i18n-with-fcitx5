@@ -59,6 +59,12 @@ And register the Home Manager module:
 }
 ```
 
+And in your Home Manager configuration:
+
+```nix
+i18nWithFcitx5.enable = true;
+```
+
 When Plasma is enabled in NixOS, the Home Manager module configures the
 selected emoji picker’s shortcut and window rules where applicable through
 Plasma Manager. On Wayland, it also sets KWin’s Wayland input method. Log out
