@@ -60,11 +60,11 @@
     "nix-home-utils": {
       "flake": false,
       "locked": {
-        "lastModified": 1798728604,
-        "narHash": "sha256-/h9hQ8/Gi0yJdxQIZ//VJmPPS8tlfbXKv6PAmZbtKwE=",
+        "lastModified": 1798758867,
+        "narHash": "sha256-VPWwI++A/lSQ/J5a+hu10LgSDavzT9hHpunNOVQfU48=",
         "owner": "JakeHPark",
         "repo": "nix-home-utils",
-        "rev": "f854fb2c30b674f804ea7b7876cb634baba8df68",
+        "rev": "f2d200d9f708f9ac0ed3099b4f7e5005f3ce79ba",
         "type": "github"
       },
       "original": {
