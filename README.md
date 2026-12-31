@@ -2,7 +2,8 @@
 
 Declarative Fcitx5 setup for NixOS, with optional Home Manager integration
 for Plasma Wayland. I use it to switch between English, French, and Korean
-with `Super+Space` (called `Meta+Space` on Plasma).
+with `Super+Space` (called `Meta+Space` on Plasma). It also enables the
+emoji selector by default, and exposes an option for 24-hour time.
 
 ## Install on NixOS
 
