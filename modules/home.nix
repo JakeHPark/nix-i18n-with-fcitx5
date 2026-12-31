@@ -47,11 +47,7 @@ in
 
     waylandLauncher = mkOption {
       type = types.str;
-      default =
-        if useEmojilla || useImEmojiPicker then
-          "/run/current-system/sw/share/applications/org.fcitx.Fcitx5.desktop"
-        else
-          "/run/current-system/sw/share/applications/fcitx5-wayland-launcher.desktop";
+      default = "/run/current-system/sw/share/applications/fcitx5-wayland-launcher.desktop";
       description = "Desktop file path to set as Plasma's Wayland input method.";
     };
   };
