@@ -139,8 +139,8 @@ Set it to `true` to use the default picker or `false` to opt out.
 
 | Value | How it works |
 | --- | --- |
-| `"im-emoji-picker"` | Loads the picker as an Fcitx5 addon. On Plasma, the Home Manager module keeps focus on the original app and uses the Popup layer on Plasma 6. This means when renaming files or doing anything else that requires persistent focus, the emoji picker won't interrupt. |
-| `"emojilla"` | Runs the picker with its Fcitx5 addon for inserting emoji. This takes the focus away from the original app. |
+| [`"im-emoji-picker"`](https://github.com/GaZaTu/im-emoji-picker) | Loads the picker as an Fcitx5 addon. On Plasma, the Home Manager module keeps focus on the original app and uses the Popup layer on Plasma 6. This means when renaming files or doing anything else that requires persistent focus, the emoji picker won't interrupt. |
+| [`"emojilla"`](https://gitlab.com/artemp841/emojilla) | Runs the picker with its Fcitx5 addon for inserting emoji. This takes the focus away from the original app. |
 | `"quick-phrase"` | Enables the built-in Fcitx5 Emoji and Quick Phrase addons. Use the shortcut in a text field to search for emoji or phrases. |
 
 ```nix
