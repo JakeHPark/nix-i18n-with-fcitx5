@@ -12,6 +12,11 @@
       flake = false;
     };
 
+    nix-home-utils = {
+      url = "github:JakeHPark/nix-home-utils";
+      flake = false;
+    };
+
     emojilla = {
       url = "gitlab:artemp841/emojilla";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -26,6 +31,7 @@
       im-emoji-picker,
       plasma-manager,
       nixpkgs,
+      nix-home-utils,
       ...
     }:
     let
@@ -57,6 +63,7 @@
       };
       homeManagerModule = import ./modules/home.nix {
         inherit emojiPicker;
+        inherit (import "${nix-home-utils}/lib" { inherit (nixpkgs) lib; }) patchIni patchToml;
         plasmaModule =
           plasma-manager.homeModules.plasma-manager or plasma-manager.homeManagerModules.plasma-manager;
       };

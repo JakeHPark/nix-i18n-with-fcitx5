@@ -156,6 +156,26 @@ binding alone. The
 [`im-emoji-picker` window rules](https://github.com/GaZaTu/im-emoji-picker/issues/13#issuecomment-3432131198)
 are added to `programs.plasma.window-rules` alongside your own rules.
 
+### Per-user picker settings
+
+Set `emojiSelectorConfig` in Home Manager. You can keep settings for both
+pickers and switch between them using the NixOS `emojiSelector` option.
+
+```nix
+home-manager.users.my-user.i18nWithFcitx5 = {
+  enable = true;
+  emojiSelectorConfig = {
+    im-emoji-picker.General.closeAfterFirstInput = true;
+    emojilla.general.columns = 10;
+  };
+};
+```
+
+Activation patches only the selected picker's file under `xdg.configHome`.
+Other settings in that file are preserved. Set a key to `null` to remove
+it. Use `emojiSelectorShortcut` for the launch shortcut. Restart the picker
+or sign out and back in to reload its settings.
+
 Both external pickers are pinned in `flake.lock`. The
 [Emojilla](.github/workflows/update-emojilla.yml) and
 [im-emoji-picker](.github/workflows/update-im-emoji-picker.yml) workflows

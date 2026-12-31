@@ -57,6 +57,22 @@
         "type": "github"
       }
     },
+    "nix-home-utils": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798728604,
+        "narHash": "sha256-/h9hQ8/Gi0yJdxQIZ//VJmPPS8tlfbXKv6PAmZbtKwE=",
+        "owner": "JakeHPark",
+        "repo": "nix-home-utils",
+        "rev": "f854fb2c30b674f804ea7b7876cb634baba8df68",
+        "type": "github"
+      },
+      "original": {
+        "owner": "JakeHPark",
+        "repo": "nix-home-utils",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798585937,
@@ -98,6 +114,7 @@
       "inputs": {
         "emojilla": "emojilla",
         "im-emoji-picker": "im-emoji-picker",
+        "nix-home-utils": "nix-home-utils",
         "nixpkgs": "nixpkgs",
         "plasma-manager": "plasma-manager"
       }
