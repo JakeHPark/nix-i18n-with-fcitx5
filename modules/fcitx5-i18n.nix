@@ -39,8 +39,8 @@ let
     ;
 
   cfg = config.i18nWithFcitx5;
-  useEmojilla = cfg.emojiSelector == "emojilla" || cfg.emojiSelector == true;
-  useImEmojiPicker = cfg.emojiSelector == "im-emoji-picker";
+  useEmojilla = cfg.emojiSelector == "emojilla";
+  useImEmojiPicker = cfg.emojiSelector == "im-emoji-picker" || cfg.emojiSelector == true;
   useQuickPhrase = cfg.emojiSelector == "quick-phrase";
 
   emojiShortcut = (import ../lib/emoji-shortcut.nix lib cfg.emojiSelectorShortcut).fcitx;
@@ -303,9 +303,9 @@ in
         "im-emoji-picker"
         "quick-phrase"
       ]);
-      default = "emojilla";
+      default = "im-emoji-picker";
       description = ''
-        Emoji picker to configure. true selects Emojilla and false opts out.
+        Emoji picker to configure. true selects im-emoji-picker and false opts out.
       '';
     };
 

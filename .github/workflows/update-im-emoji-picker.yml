@@ -1,0 +1,33 @@
+name: Update im-emoji-picker
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-flake-lock
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: cachix/install-nix-action@v31
+      - name: Update and test the im-emoji-picker pin
+        run: |
+          set -euo pipefail
+          nix flake update im-emoji-picker
+          if git diff --quiet -- flake.lock; then
+            exit 0
+          fi
+
+          nix flake check -L
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add flake.lock
+          git commit -m 'Update im-emoji-picker'
+          git push

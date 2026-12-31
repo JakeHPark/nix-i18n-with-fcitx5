@@ -36,8 +36,8 @@ let
   plasmaShortcut = (import ../lib/emoji-shortcut.nix lib shortcut).plasma;
   pickerEnabled = enabledAtOs [ "i18nWithFcitx5" "enable" ] && selector != false;
   configurePicker = pickerEnabled && enabledAtOs [ "i18n" "inputMethod" "fcitx5" "waylandFrontend" ];
-  useEmojilla = configurePicker && (selector == true || selector == "emojilla");
-  useImEmojiPicker = configurePicker && selector == "im-emoji-picker";
+  useEmojilla = configurePicker && selector == "emojilla";
+  useImEmojiPicker = configurePicker && (selector == "im-emoji-picker" || selector == true);
 in
 {
   imports = [ plasmaModule ];

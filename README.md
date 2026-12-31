@@ -2,8 +2,9 @@
 
 Declarative Fcitx5 setup for NixOS, with optional Home Manager integration
 for Plasma Wayland. I use it to switch between English, French, and Korean
-with `Super+Space` (called `Meta+Space` on Plasma). It also enables [Emojilla](https://gitlab.com/artemp841/emojilla)
-by default for emoji selection, and exposes an option for 24-hour time. This
+with `Super+Space` (called `Meta+Space` on Plasma). It uses
+[`im-emoji-picker`](https://github.com/GaZaTu/im-emoji-picker) by default for
+emoji selection and exposes an option for 24-hour time. This
 flake saves you the hassle of removing duplicate startup entries, setting
 the default input method, and all sorts of other arcane fixes.
 
@@ -136,9 +137,8 @@ Use `i18nWithFcitx5.settings` to override individual Fcitx5 settings.
 
 ## Emoji picker
 
-`i18nWithFcitx5.emojiSelector` selects one backend. The default is `"emojilla"`.
-Existing configurations can still use `true` for Emojilla or `false` to
-opt out.
+`i18nWithFcitx5.emojiSelector` selects one backend. The default is `"im-emoji-picker"`.
+Set it to `true` to use the default picker or `false` to opt out.
 
 | Value | How it works |
 | --- | --- |
@@ -147,7 +147,7 @@ opt out.
 | `"quick-phrase"` | Enables the built-in Fcitx5 Emoji and Quick Phrase addons. Use the shortcut in a text field to search for emoji or phrases. |
 
 ```nix
-i18nWithFcitx5.emojiSelector = "im-emoji-picker";
+i18nWithFcitx5.emojiSelector = "emojilla";
 i18nWithFcitx5.emojiSelectorShortcut = "Alt+Shift+semicolon";
 ```
 
@@ -160,8 +160,10 @@ binding alone. The
 are added to `programs.plasma.window-rules` alongside your own rules.
 
 Both external pickers are pinned in `flake.lock`. The
-[update workflow](.github/workflows/update-emojilla.yml) checks for a new
-Emojilla revision daily and advances the pin after the flake checks pass.
+[Emojilla](.github/workflows/update-emojilla.yml) and
+[im-emoji-picker](.github/workflows/update-im-emoji-picker.yml) workflows
+check for new upstream commits daily and advance each pin after the flake
+checks pass. You can also run either workflow manually from GitHub Actions.
 
 ## Compatibility
 
