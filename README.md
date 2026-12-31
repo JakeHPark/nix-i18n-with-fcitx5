@@ -26,7 +26,6 @@ Add the flake input and include its NixOS module in your host configuration.
       modules = [
         ./configuration.nix
         nix-i18n-with-fcitx5.nixosModules.default
-        { i18nWithFcitx5.enable = true; }
       ];
     };
   };
@@ -37,43 +36,35 @@ The default layouts are US English and US International. Use `Super+Space`
 to cycle forward and `Shift+Super+Space` to cycle backward. Use `Super+.` to
 pick emojis.
 
-### Plasma Wayland with Home Manager
+### Plasma integration
 
-If your NixOS flake already has a `home-manager` input, add
-[Plasma Manager](https://github.com/nix-community/plasma-manager) and have
-this flake follow the same input.
+If you already have Home Manager and [Plasma Manager](https://github.com/nix-community/plasma-manager),
+make sure the flake follows the same input to prevent redundancy:
 
 ```nix
-inputs.plasma-manager = {
-  url = "github:nix-community/plasma-manager";
+inputs.nix-i18n-with-fcitx5 = {
+  url = "github:JakeHPark/nix-i18n-with-fcitx5";
   inputs.nixpkgs.follows = "nixpkgs";
-  inputs.home-manager.follows = "home-manager";
+  inputs.plasma-manager.follows = "plasma-manager";
 };
-inputs.nix-i18n-with-fcitx5.inputs.plasma-manager.follows = "plasma-manager";
 ```
 
-Add this block to the flake’s `modules` list. Replace `my-user` with your
-username. The integration imports Plasma Manager for you, and you can keep
-using your existing `programs.plasma` settings.
+And register the Home Manager module:
 
 ```nix
 {
   home-manager.sharedModules = [
     nix-i18n-with-fcitx5.homeManagerModules.default
   ];
-  home-manager.users.my-user.i18nWithFcitx5.enable = true;
 }
 ```
 
-When Plasma is enabled in NixOS, the Home Manager module sets KWin’s
-Wayland input method through Plasma Manager. It also configures the
-selected picker’s shortcut and window rules where applicable. Log out
+When Plasma is enabled in NixOS, the Home Manager module configures the
+selected emoji picker’s shortcut and window rules where applicable through
+Plasma Manager. On Wayland, it also sets KWin’s Wayland input method. Log out
 and back in after rebuilding to load the new addon and settings.
 Use the Home Manager option `i18nWithFcitx5.waylandLauncher` to override
 the input method’s desktop file.
-
-If you were following `nix-home-utils` for this flake, remove that
-`follows` declaration.
 
 ## Choose layouts and input methods
 
@@ -142,8 +133,8 @@ Set it to `true` to use the default picker or `false` to opt out.
 
 | Value | How it works |
 | --- | --- |
-| `"emojilla"` | Runs the picker with its Fcitx5 addon for inserting emoji. The shortcut is configured on X11 and Plasma Wayland. On other Wayland compositors, bind the shortcut to `emojilla toggle` in your compositor configuration. |
-| `"im-emoji-picker"` | Loads the picker as an Fcitx5 addon. Use the shortcut in a text field. On Plasma Wayland, the Home Manager module keeps focus on the original app and uses the Popup layer on Plasma 6. |
+| `"im-emoji-picker"` | Loads the picker as an Fcitx5 addon. On Plasma, the Home Manager module keeps focus on the original app and uses the Popup layer on Plasma 6. This means when renaming files or doing anything else that requires persistent focus, the emoji picker won't interrupt. |
+| `"emojilla"` | Runs the picker with its Fcitx5 addon for inserting emoji. This takes the focus away from the original app. |
 | `"quick-phrase"` | Enables the built-in Fcitx5 Emoji and Quick Phrase addons. Use the shortcut in a text field to search for emoji or phrases. |
 
 ```nix
