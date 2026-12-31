@@ -43,9 +43,11 @@ let
   useImEmojiPicker = cfg.emojiSelector == "im-emoji-picker";
   useQuickPhrase = cfg.emojiSelector == "quick-phrase";
 
+  emojiShortcut = (import ../lib/emoji-shortcut.nix lib cfg.emojiSelectorShortcut).fcitx;
+
   triggerConfig = {
     globalSection = { };
-    sections.TriggerKey."0" = "Super+period";
+    sections.TriggerKey."0" = emojiShortcut;
   };
 
   hasOption = path: hasAttrByPath path options;
@@ -274,6 +276,7 @@ let
             wantedBy = [ "graphical-session.target" ];
             partOf = [ "graphical-session.target" ];
             path = [ pkgs.libnotify pkgs.wtype ];
+            environment.EMOJILLA_X11_TRIGGER = emojiShortcut;
             serviceConfig = {
               ExecStart = "${emojiPicker pkgs}/bin/emojilla --daemon";
               Restart = "on-failure";
@@ -303,7 +306,17 @@ in
       default = "emojilla";
       description = ''
         Emoji picker to configure. true selects Emojilla and false opts out.
-        The default shortcut is Super+period.
+      '';
+    };
+
+    emojiSelectorShortcut = mkOption {
+      type = types.str;
+      default = "Super+.";
+      example = "Alt+Shift+semicolon";
+      description = ''
+        Shortcut to open the selected emoji picker. Used for Fcitx5 selectors,
+        Emojilla on X11, and the companion Plasma Wayland binding. With
+        Emojilla on other Wayland desktops, set the compositor shortcut separately.
       '';
     };
 

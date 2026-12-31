@@ -142,17 +142,21 @@ opt out.
 
 | Value | How it works |
 | --- | --- |
-| `"emojilla"` | Runs the picker with its Fcitx5 addon for inserting emoji. Emojilla handles `Super+.` on X11, and the Home Manager module binds `Meta+.` on Plasma Wayland. On other Wayland compositors, bind `Super+.` to `emojilla toggle` in your compositor configuration. |
-| `"im-emoji-picker"` | Loads the picker as an Fcitx5 addon. Press `Super+.` in a text field. On Plasma Wayland, the Home Manager module keeps focus on the original app and uses the Popup layer on Plasma 6. |
-| `"quick-phrase"` | Enables the built-in Fcitx5 Emoji and Quick Phrase addons. Press `Super+.` in a text field to search for emoji or phrases. |
+| `"emojilla"` | Runs the picker with its Fcitx5 addon for inserting emoji. The shortcut is configured on X11 and Plasma Wayland. On other Wayland compositors, bind the shortcut to `emojilla toggle` in your compositor configuration. |
+| `"im-emoji-picker"` | Loads the picker as an Fcitx5 addon. Use the shortcut in a text field. On Plasma Wayland, the Home Manager module keeps focus on the original app and uses the Popup layer on Plasma 6. |
+| `"quick-phrase"` | Enables the built-in Fcitx5 Emoji and Quick Phrase addons. Use the shortcut in a text field to search for emoji or phrases. |
 
 ```nix
 i18nWithFcitx5.emojiSelector = "im-emoji-picker";
+i18nWithFcitx5.emojiSelectorShortcut = "Alt+Shift+semicolon";
 ```
 
-On Plasma Wayland, the Home Manager module clears the built-in Plasma
-emoji shortcut so the selected picker gets `Meta+.`. The `im-emoji-picker`
-[window rules](https://github.com/GaZaTu/im-emoji-picker/issues/13#issuecomment-3432131198)
+The shortcut defaults to `Super+.`. You can also spell it `Super+period`.
+Plasma displays the Super key as Meta. The Home Manager integration clears
+Plasma's built-in emoji shortcut whenever a picker is enabled, even if you
+choose a different shortcut. Set `emojiSelector = false` to leave Plasma's
+binding alone. The
+[`im-emoji-picker` window rules](https://github.com/GaZaTu/im-emoji-picker/issues/13#issuecomment-3432131198)
 are added to `programs.plasma.window-rules` alongside your own rules.
 
 Both external pickers are pinned in `flake.lock`. The

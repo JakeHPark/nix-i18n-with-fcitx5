@@ -29,7 +29,19 @@
       ...
     }:
     let
-      emojiPicker = pkgs: emojilla.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      emojiPicker =
+        pkgs:
+        emojilla.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+          # Allow the systemd user service to set the X11 hotkey while retaining the user's TOML.
+          postPatch = (old.postPatch or "") + ''
+            substituteInPlace crates/emojilla-ui/src/daemon.rs --replace-fail \
+              '    let (mut config, diagnostic) = emojilla_core::config::load();' \
+              '    let (mut config, diagnostic) = emojilla_core::config::load();
+                if let Ok(trigger) = std::env::var("EMOJILLA_X11_TRIGGER") {
+                    config.x11.trigger = trigger;
+                }'
+          '';
+        });
       emojiAddon = pkgs: pkgs.callPackage ./pkgs/emojilla-fcitx5.nix {
         src = emojilla.outPath;
         inherit (emojiPicker pkgs) version;

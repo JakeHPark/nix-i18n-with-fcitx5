@@ -32,10 +32,10 @@ let
   detectedPlasma = detectedPlasma6 || (legacyPlasma.success && legacyPlasma.value);
 
   selector = attrByPath [ "i18nWithFcitx5" "emojiSelector" ] false osConfig;
-  configurePicker =
-    enabledAtOs [ "i18nWithFcitx5" "enable" ]
-    && enabledAtOs [ "i18n" "inputMethod" "fcitx5" "waylandFrontend" ]
-    && selector != false;
+  shortcut = attrByPath [ "i18nWithFcitx5" "emojiSelectorShortcut" ] "Super+." osConfig;
+  plasmaShortcut = (import ../lib/emoji-shortcut.nix lib shortcut).plasma;
+  pickerEnabled = enabledAtOs [ "i18nWithFcitx5" "enable" ] && selector != false;
+  configurePicker = pickerEnabled && enabledAtOs [ "i18n" "inputMethod" "fcitx5" "waylandFrontend" ];
   useEmojilla = configurePicker && (selector == true || selector == "emojilla");
   useImEmojiPicker = configurePicker && selector == "im-emoji-picker";
 in
@@ -69,10 +69,12 @@ in
       enable = mkDefault true;
       configFile.kwinrc.Wayland.InputMethod = mkDefault cfg.waylandLauncher;
 
-      shortcuts = mkIf configurePicker {
-        "services/emojilla-toggle.desktop"._launch = mkDefault (if useEmojilla then "Meta+." else [ ]);
-        "services/org.kde.plasma.emojier.desktop"._launch = mkDefault [ ];
-      };
+      shortcuts = mkIf pickerEnabled (
+        { "services/org.kde.plasma.emojier.desktop"._launch = mkDefault [ ]; }
+        // lib.optionalAttrs configurePicker {
+          "services/emojilla-toggle.desktop"._launch = mkDefault (if useEmojilla then plasmaShortcut else [ ]);
+        }
+      );
 
       window-rules = mkIf useImEmojiPicker [
         {
