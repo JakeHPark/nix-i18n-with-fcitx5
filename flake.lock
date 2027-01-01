@@ -23,16 +23,15 @@
     "home-manager": {
       "inputs": {
         "nixpkgs": [
-          "plasma-manager",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1756579987,
-        "narHash": "sha256-duCce8zGsaMsrqqOmLOsuaV1PVIw/vXWnKuLKZClsGg=",
+        "lastModified": 1798734104,
+        "narHash": "sha256-EBfOTNraBMMW7TN1BMB571D4r5aC3E7eRLOfl+CaSck=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "99a69bdf8a3c6bf038c4121e9c4b6e99706a187a",
+        "rev": "74d075d0d6b249101f52b7c9c2ad9f3967442931",
         "type": "github"
       },
       "original": {
@@ -91,7 +90,9 @@
     },
     "plasma-manager": {
       "inputs": {
-        "home-manager": "home-manager",
+        "home-manager": [
+          "home-manager"
+        ],
         "nixpkgs": [
           "nixpkgs"
         ]
@@ -113,6 +114,7 @@
     "root": {
       "inputs": {
         "emojilla": "emojilla",
+        "home-manager": "home-manager",
         "im-emoji-picker": "im-emoji-picker",
         "nix-home-utils": "nix-home-utils",
         "nixpkgs": "nixpkgs",

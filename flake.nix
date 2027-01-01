@@ -2,8 +2,14 @@
   description = "Convenient declarative Fcitx5 i18n defaults for NixOS and Plasma";
 
   inputs = {
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
+      inputs.home-manager.follows = "home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -28,6 +34,7 @@
   outputs =
     {
       emojilla,
+      home-manager,
       im-emoji-picker,
       plasma-manager,
       nixpkgs,
@@ -78,6 +85,10 @@
           emojilla = emojiPicker pkgs;
           emojilla-fcitx5 = emojiAddon pkgs;
           im-emoji-picker = imEmojiPicker pkgs;
+          configuration = import ./tests {
+            inherit pkgs home-manager nixosModule homeManagerModule;
+            inherit (nixpkgs.lib) nixosSystem;
+          };
         }
       );
 

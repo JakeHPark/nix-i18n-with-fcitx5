@@ -181,4 +181,11 @@ disables the duplicate Fcitx XDG autostart service when available.
 [Fcitx setup notes](https://www.fcitx-im.org/wiki/Setup_Fcitx_5#Other_less_common_setup) ·
 [Duplicate autostart discussion](https://discourse.nixos.org/t/prevent-installed-service-from-autostarting-fcitx5/42685)
 
+## Tests
+
+Run `nix flake check` to build the picker packages and test the NixOS and
+Home Manager configuration, including shortcut handling and per-user
+settings activation. GitHub Actions runs these checks on pushes and pull
+requests.
+
 [MIT License](LICENSE)
