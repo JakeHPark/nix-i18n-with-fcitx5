@@ -37,7 +37,8 @@ let
   shortcut = attrByPath [ "i18nWithFcitx5" "emojiSelectorShortcut" ] "Super+." osConfig;
   plasmaShortcut = (import ../lib/emoji-shortcut.nix lib shortcut).plasma;
   pickerEnabled = enabledAtOs [ "i18nWithFcitx5" "enable" ] && selector != false;
-  configurePicker = pickerEnabled && enabledAtOs [ "i18n" "inputMethod" "fcitx5" "waylandFrontend" ];
+  waylandFrontend = enabledAtOs [ "i18n" "inputMethod" "fcitx5" "waylandFrontend" ];
+  configurePicker = pickerEnabled && waylandFrontend;
   selectEmojilla = selector == "emojilla";
   selectImEmojiPicker = selector == "im-emoji-picker" || selector == true;
   useEmojilla = configurePicker && selectEmojilla;
@@ -107,7 +108,9 @@ in
 
       programs.plasma = {
         enable = mkDefault true;
-        configFile.kwinrc.Wayland.InputMethod = mkDefault cfg.waylandLauncher;
+        configFile = mkIf waylandFrontend {
+          kwinrc.Wayland.InputMethod = mkDefault cfg.waylandLauncher;
+        };
 
         shortcuts = mkIf pickerEnabled (
           { "services/org.kde.plasma.emojier.desktop"._launch = mkDefault [ ]; }

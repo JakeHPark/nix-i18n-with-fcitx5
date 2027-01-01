@@ -67,8 +67,9 @@ i18nWithFcitx5.enable = true;
 
 When Plasma is enabled in NixOS, the Home Manager module configures the
 selected emoji picker’s shortcut and window rules where applicable through
-Plasma Manager. On Wayland, it also sets KWin’s Wayland input method. Log out
-and back in after rebuilding to load the new addon and settings.
+Plasma Manager. It sets KWin’s Wayland input method when the Fcitx5
+Wayland frontend is enabled. Log out and back in after rebuilding to load
+the new addon and settings.
 Use the Home Manager option `i18nWithFcitx5.waylandLauncher` to override
 the input method’s desktop file.
 
@@ -181,11 +182,22 @@ disables the duplicate Fcitx XDG autostart service when available.
 [Fcitx setup notes](https://www.fcitx-im.org/wiki/Setup_Fcitx_5#Other_less_common_setup) ·
 [Duplicate autostart discussion](https://discourse.nixos.org/t/prevent-installed-service-from-autostarting-fcitx5/42685)
 
+## Updating the XKB layout list
+
+The module reads a checked-in list of layout IDs so evaluation works with
+import-from-derivation disabled. To refresh the list, run the generator
+with the newer `xkeyboard-config` package’s `base.lst` and update the version
+comment in `modules/fcitx5-i18n.nix`.
+
+```sh
+python3 scripts/xkb-layouts.py /path/to/xkeyboard-config/share/X11/xkb/rules/base.lst > lib/xkb-layouts.txt
+```
+
 ## Tests
 
-Run `nix flake check` to build the picker packages and test the NixOS and
-Home Manager configuration, including shortcut handling and per-user
-settings activation. GitHub Actions runs these checks on pushes and pull
-requests.
+Run `nix flake check --option allow-import-from-derivation false` to build
+the picker packages and test the NixOS and Home Manager configuration,
+including shortcut handling and per-user settings activation. GitHub
+Actions runs these checks on pushes and pull requests.
 
 [MIT License](LICENSE)

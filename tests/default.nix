@@ -14,6 +14,7 @@ let
       selector ? null,
       shortcut ? null,
       plasma ? true,
+      wayland ? null,
     }:
     (nixosSystem {
       system = pkgs.stdenv.hostPlatform.system;
@@ -24,6 +25,7 @@ let
           services.desktopManager.plasma6.enable = plasma;
           i18nWithFcitx5 = {
             enable = true;
+            inherit wayland;
             keyboardLayouts = [
               "us-intl"
               "hangul"
@@ -72,6 +74,7 @@ let
   };
   disabled = systemConfig { selector = false; };
   nonPlasma = systemConfig { plasma = false; };
+  plasmaX11 = systemConfig { wayland = false; };
 
   defaultHome = homeConfig default;
   enabledHome = homeConfig enabled;
@@ -79,6 +82,7 @@ let
   quickPhraseHome = homeConfig quickPhrase;
   disabledHome = homeConfig disabled;
   nonPlasmaHome = homeConfig nonPlasma;
+  plasmaX11Home = homeConfig plasmaX11;
 
   fcitx = config: config.i18n.inputMethod.fcitx5;
   addons = config: map lib.getName (fcitx config).addons;
@@ -186,6 +190,23 @@ let
         [ ]
         [ ]
         null
+      ];
+    };
+
+    testPlasmaWithWaylandDisabled = {
+      expr = [
+        (fcitx plasmaX11).waylandFrontend
+        plasmaX11Home.programs.plasma.enable
+        (lib.hasAttrByPath [ "kwinrc" "Wayland" "InputMethod" ] plasmaX11Home.programs.plasma.configFile)
+        (stockShortcut plasmaX11Home)
+        (pickerEntries plasmaX11Home)
+      ];
+      expected = [
+        false
+        true
+        false
+        [ ]
+        [ "im-emoji-picker-settings" ]
       ];
     };
 

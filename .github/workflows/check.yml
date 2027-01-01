@@ -14,4 +14,4 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31
       - name: Run flake checks
-        run: nix flake check -L
+        run: nix flake check --option allow-import-from-derivation false -L
