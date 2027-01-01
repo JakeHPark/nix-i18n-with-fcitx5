@@ -39,7 +39,7 @@ pick emojis. After configuring, remember to sign out and back in.
 ### Plasma integration
 
 If you already have Home Manager and [Plasma Manager](https://github.com/nix-community/plasma-manager),
-make sure the flake follows the same input to prevent redundancy:
+make sure the flake follows the same input to prevent potential conflicts:
 
 ```nix
 inputs.nix-i18n-with-fcitx5 = {
