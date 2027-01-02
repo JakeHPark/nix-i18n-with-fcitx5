@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798377326,
-        "narHash": "sha256-0l1Fg7q4PV3f5KXysDhbTOKeq11x5Qkw9GlQddVswZ4=",
+        "lastModified": 1798836508,
+        "narHash": "sha256-p166WW6ygFBO4pT1LjwsEyo4mL8U4H/zJkIKuzZFNVw=",
         "owner": "artemp841",
         "repo": "emojilla",
-        "rev": "99099f3c19ed405f11842f016380e453e1e33883",
+        "rev": "f80cc8d23889d872ae48e913db24b6b717372bb7",
         "type": "gitlab"
       },
       "original": {
